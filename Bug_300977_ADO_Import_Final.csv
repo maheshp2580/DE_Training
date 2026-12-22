@@ -1,0 +1,364 @@
+﻿ID,Work Item Type,Title,Test Step,Step Action,Step Expected,Area Path,Assigned To,State
+,Test Case,WW - Verify Community Engagement History records and navigation on an Intake case,,,,DSS_Worker_Web,,Design
+,,,1,"[SIT Only] Create or locate a case in Intake mode (Status: Pending) with 1 individual and no Community Engagement record saved.
+
+[UAT Only] Locate case from the attached test data.",Case Located.,,,
+,,,2,Log in to WW and search for the case located earlier.,Case Summary screen is displayed.,,,
+,,,3,"Navigate to Program of Assistance screen, request Yes for Medical Assistance for the existing Individual in the case.",MA Benefits are requested.,,,
+,,,4,Navigate through the case until you reach Community Engagement Summary.,Community Engagement Summary screen is displayed.,,,
+,,,5,Click the magnifying glass for record present.,"Community Engagement Details screen is displayed.
+- Record Updated Date is blank as the record is not saved yet.",,,
+,,,6,"Enter the current month in Begin Date and select No for all the questions.
+Click Save only once.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Record Updated Date is displayed after the first Save.",,,
+,,,7,"Click Back to Summary link.
+Click the magnifying glass for the current record.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.",,,
+,,,8,"On Community Engagement Details, select the following:
+- Select Yes for 'Are you currently or were you participating in a Work Program?'
+- For all the remaining questions: No
+Click Save.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.",,,
+,,,9,"On Community Engagement Details, select the following:
+- Keep Yes for 'Are you currently or were you participating in a Work Program?'
+- Select Yes for 'Are you currently or were you Volunteering or participating in Unpaid Work?'
+- For all the remaining questions: No
+Click Save.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 3
+Record Updated Date: Today's date.",,,
+,,,10,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.",History records display on the screen.,,,
+,,,11,Click the magnifying glass for the History record with Record History Number 1.,"Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,12,"Click Back to Summary link.
+Click the magnifying glass for the History record with Record History Number 2.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- 'Are you currently or were you participating in a Work Program?' : Yes
+- All the remaining questions are answered as No.",,,
+,,,13,"Click Back to Summary link.
+Click the magnifying glass for the current record.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 3
+Record Updated Date: Today's date.
+
+- Page is not greyed out and fields are enabled.
+- 'Are you currently or were you participating in a Work Program?' : Yes
+- 'Are you currently or were you Volunteering or participating in Unpaid Work?' : Yes
+- All the remaining questions are answered as No.",,,
+,,,14,"From the left menu, click on Community Engagement link.
+Enter 01/2000 in the History Begin date field and click Retrieve.
+Click the magnifying glass for the History record with Record History Number 1.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,15,"From the left menu, click on Technical Questions link.
+Make any change and click Save.","Technical Questions screen is displayed.
+Details saved.",,,
+,,,16,Click Next.,"Community Engagement Summary screen is displayed.
+- The previously viewed History record is not displayed.",,,
+,,,17,Click the magnifying glass for the current record.,"Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 3
+Record Updated Date: Today's date.
+
+- Page is not greyed out and fields are enabled.",,,
+,,,18,Click Next on Community Engagement Details screen.,"Volunteering/Work Program/Unpaid Work screen is displayed.
+- Screen does not load continuously.",,,
+,,,19,"From the left menu, click on Community Engagement link.
+Click the magnifying glass for the current record.
+Select No for all the questions and click Save.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 4
+Record Updated Date: Today's date.",,,
+,,,20,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.
+Click the magnifying glass for the History record with Record History Number 1.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,21,"From the left menu, click on Technical Questions link.
+Make any change and click Save.","Technical Questions screen is displayed.
+Details saved.",,,
+,,,22,Click Next.,"Community Engagement Summary screen is displayed.
+- The previously viewed History record is not displayed.",,,
+,,,23,Click the magnifying glass for the current record.,"Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 4
+Record Updated Date: Today's date.
+
+- Page is not greyed out and fields are enabled.",,,
+,,,24,Click Next on Community Engagement Details screen.,"Next applicable screen in the left menu is displayed.
+- Screen does not load continuously.
+- User does not remain on Community Engagement Details screen.",,,
+,Test Case,"WW - Verify saving, retrieving and viewing Community Engagement History records on an Open Ongoing case",,,,DSS_Worker_Web,,Design
+,,,1,"[SIT Only] Run the attached query and locate an existing Open Ongoing FS case with AG Size 1 and no Community Engagement record saved.
+
+[UAT Only] Locate case from the attached test data.",Case Located.,,,
+,,,2,Log in to WW and search for the case located earlier.,Case Summary screen is displayed.,,,
+,,,3,"Navigate to Program of Assistance screen, request Yes for Medical Assistance for the existing Individual in the case.",MA Benefits are requested.,,,
+,,,4,Navigate through the case until you reach Community Engagement Summary.,Community Engagement Summary screen is displayed.,,,
+,,,5,Click the magnifying glass for record present.,"Community Engagement Details screen is displayed.
+- Record Updated Date is blank as the record is not saved yet.",,,
+,,,6,"Enter the current month in Begin Date and select No for all the questions.
+Click Save only once.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Record Updated Date is displayed after the first Save.",,,
+,,,7,"Click Back to Summary link.
+Click the magnifying glass for the current record.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.",,,
+,,,8,"Do not make any change.
+Click Save.","Record Number: 1
+Record History Number: 1 (not incremented)
+Record Updated Date: Today's date.",,,
+,,,9,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.",No additional History record is displayed for the Save without changes.,,,
+,,,10,"Click the magnifying glass for the current record.
+Update the Begin Date to Next month. Keep all the questions as No.
+Click Save.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.",,,
+,,,11,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.",History records display on the screen.,,,
+,,,12,Enter the Begin Date month of the History record in the History Begin date field and click Retrieve.,The History record is displayed.,,,
+,,,13,Enter a month later than the Begin Date of all the records in the History Begin date field and click Retrieve.,"No History records are displayed.
+- Screen does not show an error page.",,,
+,,,14,Clear the History Begin date field and click Retrieve.,Screen handles the blank date as per design and does not show an error page.,,,
+,,,15,"Enter 01/2000 in the History Begin date field and click Retrieve.
+Click the magnifying glass for the History record.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,16,"Try to update Begin Date, any question and any Verified By field on the History record.","Fields cannot be updated.
+- Save button is disabled.",,,
+,,,17,"Click Back to Summary link.
+Click the magnifying glass for the current record.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.
+
+- Page is not greyed out and fields are enabled.",,,
+,,,18,Update any one answer and click Save.,"Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 3
+Record Updated Date: Today's date.",,,
+,,,19,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.
+Click the magnifying glass for the History record with Record History Number 1.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.
+- History record values are not changed by the latest Save.",,,
+,,,20,"On the next day or later, log in to WW and search for the same case.
+Under Application Entry, click on Community Engagement link.
+Click the magnifying glass for the current record.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 3
+Record Updated Date: The earlier date when it was last saved.",,,
+,,,21,Update any one answer and click Save.,"Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 4
+Record Updated Date: Today's date.",,,
+,,,22,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.
+Click the magnifying glass for the History record with Record History Number 3.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 3
+Record Updated Date: The earlier date, not today's date.
+
+- Page is greyed out and fields are disabled.
+- Answers are the same as before today's update.",,,
+,Test Case,WW - Verify Next button navigation from left menu screens after viewing Community Engagement History record on an Open Ongoing case,,,,DSS_Worker_Web,,Design
+,,,1,"[SIT Only] Run the attached query and locate an existing Open Ongoing FS case with AG Size 1 and no Community Engagement record saved.
+
+[UAT Only] Locate case from the attached test data.",Case Located.,,,
+,,,2,Log in to WW and search for the case located earlier.,Case Summary screen is displayed.,,,
+,,,3,"Navigate to Program of Assistance screen, request Yes for Medical Assistance for the existing Individual in the case.",MA Benefits are requested.,,,
+,,,4,Navigate through the case until you reach Community Engagement Summary.,Community Engagement Summary screen is displayed.,,,
+,,,5,Click the magnifying glass for record present.,Community Engagement Details screen is displayed.,,,
+,,,6,"On Community Engagement Details, enter the current month in Begin Date and select the following:
+- For all the questions: No
+Click Save.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.",,,
+,,,7,"On Community Engagement Details, update the Begin Date to Next month. Keep all the questions as No.
+Click Save.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.",,,
+,,,8,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.",History records display on the screen.,,,
+,,,9,Click the magnifying glass for the History record with Record History Number 1.,"Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,10,"From the left menu, click on Technical Questions link.
+Make any change and click Save.","Technical Questions screen is displayed.
+Details saved.",,,
+,,,11,Click Next.,"Community Engagement Summary screen is displayed.
+- The previously viewed History record is not displayed.",,,
+,,,12,Click the magnifying glass for the current record.,"Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.
+
+- Page is not greyed out and fields are enabled.",,,
+,,,13,Click Next on Community Engagement Details screen.,"Next applicable screen in the left menu is displayed.
+- Screen does not load continuously.
+- User does not remain on Community Engagement Details screen.",,,
+,,,14,"From the left menu, click on Community Engagement link.
+Enter 01/2000 in the History Begin date field and click Retrieve.
+Click the magnifying glass for the History record with Record History Number 1.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,15,"From the left menu, click on Additional Individual Demographics link.
+Make any change and click Save.","Additional Individual Demographics screen is displayed.
+Details saved.",,,
+,,,16,Click Next and enter all the required fields on each screen until you reach Community Engagement.,"Each applicable screen is displayed in left menu order.
+Community Engagement Summary screen is displayed.
+- The previously viewed History record is not displayed.",,,
+,,,17,Click the magnifying glass for the current record.,"Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.
+
+- Page is not greyed out and fields are enabled.",,,
+,,,18,Click Next on Community Engagement Details screen.,"Next applicable screen in the left menu is displayed.
+- Screen does not load continuously.
+- User does not remain on Community Engagement Details screen.",,,
+,,,19,"From the left menu, click on Community Engagement link.
+Enter 01/2000 in the History Begin date field and click Retrieve.
+Click the magnifying glass for the History record with Record History Number 1.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,20,"From the left menu, click on School Enrollment link.
+Do not make any change.
+Click Next until you reach Community Engagement.","Community Engagement Summary screen is displayed.
+- The previously viewed History record is not displayed.",,,
+,,,21,Click the magnifying glass for the current record.,"Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.
+
+- Page is not greyed out and fields are enabled.",,,
+,,,22,Click Next on Community Engagement Details screen.,"Next applicable screen in the left menu is displayed.
+- Screen does not load continuously.
+- User does not remain on Community Engagement Details screen.",,,
+,Test Case,WW - Verify Next and Previous button navigation from Community Engagement History records on an Open Ongoing case,,,,DSS_Worker_Web,,Design
+,,,1,"[SIT Only] Run the attached query and locate an existing Open Ongoing FS case with AG Size 1 and no Community Engagement record saved.
+
+[UAT Only] Locate case from the attached test data.",Case Located.,,,
+,,,2,Log in to WW and search for the case located earlier.,Case Summary screen is displayed.,,,
+,,,3,"Navigate to Program of Assistance screen, request Yes for Medical Assistance for the existing Individual in the case.",MA Benefits are requested.,,,
+,,,4,Navigate through the case until you reach Community Engagement Summary.,Community Engagement Summary screen is displayed.,,,
+,,,5,Click the magnifying glass for record present.,Community Engagement Details screen is displayed.,,,
+,,,6,"On Community Engagement Details, enter the current month in Begin Date and select the following:
+- For all the questions: No
+Click Save.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.",,,
+,,,7,"On Community Engagement Details, update the Begin Date to Next month. Keep all the questions as No.
+Click Save.","Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.",,,
+,,,8,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.",History records display on the screen.,,,
+,,,9,Click the magnifying glass for the History record with Record History Number 1.,"Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,10,Click Next on the History record.,"Next applicable screen in the left menu is displayed.
+- Screen does not load continuously.
+- User does not remain on Community Engagement Details screen.",,,
+,,,11,"From the left menu, click on Community Engagement link.
+Enter 01/2000 in the History Begin date field and click Retrieve.
+Click the magnifying glass for the History record with Record History Number 1.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 1
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.
+- All the questions are answered as No.",,,
+,,,12,Click Previous on the History record.,"Previous applicable screen is displayed.
+- Screen does not load continuously.
+- User does not remain on the History record.",,,
+,,,13,"From the left menu, click on Community Engagement link.
+Click the magnifying glass for the current record.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.
+
+- Page is not greyed out and fields are enabled.",,,
+,,,14,Update any one answer and click Save.,"Community Engagement Details are saved.
+Record Number: 1
+Record History Number: 3
+Record Updated Date: Today's date.",,,
+,,,15,"Click Back to Summary link.
+Enter 01/2000 in the History Begin date field and click Retrieve.
+Open History record 1, click Back to Summary link, then open History record 2.","Community Engagement Details screen is displayed.
+Record Number: 1
+Record History Number: 2
+Record Updated Date: Today's date.
+
+- Page is greyed out and fields are disabled.",,,
+,,,16,Click Next on the History record.,"Next applicable screen in the left menu is displayed.
+- Screen does not load continuously.
+- User does not remain on Community Engagement Details screen.",,,
+,,,17,"From the left menu, click on Income link.",Income screen is displayed.,,,
+,,,18,Click Previous until you reach Community Engagement.,"Community Engagement screen is displayed for the current record.
+- The previously viewed History record is not displayed.
+- Screen does not load continuously.",,,
+,,,19,Click Previous until you reach Technical Questions.,"Technical Questions screen is displayed.
+- User does not remain on Community Engagement screens.",,,
