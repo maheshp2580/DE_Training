@@ -1,0 +1,45 @@
+Hold Harmless - Renewal Test Cases (22)
+
+1. WW - Eligibility - Verify Hold Harmless is credited only to the individual with no participation when the other individual has Work Hours >=80 and income <$580 - Renewal
+
+2. WW - Eligibility - Verify Hold Harmless is credited again and MGIA is open when MGIA last opened with Hold Harmless and no participation exists in lookback period - Renewal
+
+3. WW - Eligibility - Verify Hold Harmless is credited only to the individual with Volunteering hours <80 when the other individual has Volunteering hours >=80 in the last lookback month - Renewal
+
+4. WW - Eligibility - Verify Hold Harmless is credited when Volunteering hours reach 80 only by combining two lookback months and when Volunteering hours >=80 are Not Verified - Renewal
+
+5. WW - Eligibility - Verify Hold Harmless is credited when Volunteering hours >=80 are Pending Verification and is replaced by the Volunteering pathway when the hours are verified - Renewal
+
+6. WW - Eligibility - Verify Hold Harmless is not credited with Volunteering hours >=80 in the first lookback month but is credited when the hours are only in the eligibility review month - Renewal
+
+7. WW - Eligibility - Verify Hold Harmless is not credited when a CE exemption (Indian Status) is verified but is credited when the CE exemption is Not Verified - Renewal
+
+8. WW - Eligibility - Verify MGIA is closed and Hold Harmless is not credited when the individual is no longer a Delaware resident - Renewal
+
+9. WW - Eligibility - Verify MGIA is renewed with Hold Harmless when Hold Harmless is marked for Passive Renewal - Passive Renewal/Ex-Parte
+
+10. WW - Eligibility - Verify MGIA is closed with Reason Code 210 when Hold Harmless is not marked for Passive Renewal and participation is Not Verified - Passive Renewal/Ex-Parte
+
+11. WW - Eligibility - Verify Hold Harmless is credited only to the individual with Employment income <$580 and Work Hours <80 when the other individual has income >=$580 - Renewal
+
+12. WW - Eligibility - Verify Hold Harmless is credited only to the individual with Seasonal average income <$580 when the other individual has Seasonal average income >=$580 - Renewal
+
+13. WW - Eligibility - Verify Hold Harmless is credited only to the individual with Work Program hours <80 when the other individual has Work Program hours >=80 - Renewal
+
+14. WW - Eligibility - Verify Hold Harmless is credited only to the individual enrolled in school less than half time when the other individual is enrolled full time - Renewal
+
+15. WW - Eligibility - Verify Hold Harmless is credited only to the individual with combined Employment and Education hours <80 when the other individual has combined hours >=80 - Renewal
+
+16. WW - Eligibility - Verify Hold Harmless uses separate lookback periods when renewing MA for one individual and newly requesting MA for a Food Benefit individual in the same case - Renewal and Intake
+
+17. WW - Eligibility - Verify Hold Harmless is not credited when the individual is renewed under MGIR and not MGIA - Renewal
+
+18. WW - Eligibility - Verify Hold Harmless is not credited when the MGIA individual is an alien not eligible for full service coverage - Renewal
+
+19. WW - Eligibility - Verify MGIA is closed and Hold Harmless is not credited when the Hold Harmless switch is OFF and MGIA last opened with Hold Harmless - Renewal
+
+20. WW - Eligibility - Verify MGIA is closed and Hold Harmless is not credited when the Hold Harmless switch is ON but its date range has ended - Renewal
+
+21. WW - Eligibility - Verify Hold Harmless is not credited and MGIA is open for both related individuals in the same assistance group when only one individual has income >=$580 - Renewal
+
+22. WW - Eligibility - Verify Hold Harmless is not credited and MGIA is open for both related individuals in the same assistance group when only their combined income is >=$580 - Renewal
