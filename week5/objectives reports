@@ -1,0 +1,7 @@
+"The objective of this test case is to verify that individuals approved for MA at intake with Hold Harmless are counted in Section 9o of the WWRPFR010 report when participation is not reported or is below the threshold.",
+"The objective of this test case is to verify that individuals approved for MA at intake with Hold Harmless are counted in Section 9o, and not in Section 10n, of the WWRPFR010 report when their participation is Not Verified.",
+"The objective of this test case is to verify that individuals with an Exclusion are counted only in Section 9n and individuals with verified Participation are counted only in Section 9o of the WWRPFR010 report during the Hold Harmless period.",
+"The objective of this test case is to verify that individuals denied at intake for not meeting Community Engagement after the Hold Harmless period has ended are counted in Sections 10m and 10n of the WWRPFR010 report.",
+"The objective of this test case is to verify that an individual denied at intake for not being a Delaware resident during the Hold Harmless period is counted only in Section 10o of the WWRPFR010 report.",
+"The objective of this test case is to verify that an individual approved with Hold Harmless at intake and then overridden to Denied with RC 640 is counted in Section 10m, and not in Section 9o, of the WWRPFR010 report.",
+"The objective of this test case is to verify that an individual renewed with Hold Harmless is not counted in Section 9o of the WWRPFR010 report, because Section 9o counts only intake approvals."
