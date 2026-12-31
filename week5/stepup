@@ -1,0 +1,13 @@
+"[SIT Only]
+Run the attached query to locate an Open/Ongoing MGIA case with 2 individuals, age 19-64, US citizens, where both are due for renewal in the current month.
+The Eligibility Review Date should be between 04/30/2027 and 08/31/2027.
+Make a note of the case number and the last renewal/intake month located.
+Note: If any participation pathway or CE exemption exists for either individual, nullify the record. The individuals should be unrelated and file taxes separately, so each has their own MGIA assistance group.
+
+[UAT Only]
+Pick a case from the attached test data"
+
+
+"Ensure the following in the Reference Table ""SWTSPI"":
+- Initiative ""MC"" with Initiative Description ""MA Community Engagement"" has Program Begin Date as ""2027-02-01"" and Program End date ""9999-12-31""
+- Initiative ""HF"" with Initiative Description ""CE Hold Harmless Active"" is active, with Program Begin Date as ""2027-02-01"" and Program End date ""2027-06-30"""
