@@ -1,0 +1,262 @@
+﻿ID,Work Item Type,Title,Test Step,Step Action,Step Expected,Area Path,Assigned To,State
+,"Test Case","WW - Eligibility - Verify CE exemption is credited to one new individual with multiple CE exemptions and Hold Harmless is credited to the other new individual when both are added to an MGIA case - Renewal",,,,"DSS_Worker_Web","Patchala, Mahesh (DSS) <APPS\Mahesh.Patchala>","Design"
+,,,"1","[SIT Only]
+Run the attached query to locate an Open/Ongoing MGIA case with one individual (Individual 1), age 19-64, US citizen, that is due for renewal in the current month.
+The Eligibility Review Date should be between 04/30/2027 and 06/30/2027, so that the filing date of the new MA request is also on or before 06/30/2027.
+Make a note of the case number and the last renewal/intake month located.
+Note: If any participation pathway or CE exemption exists for Individual 1, nullify the record. Individual 2 and Individual 3 are new individuals who are not in the case. All three should be unrelated and file taxes separately, so each has their own MGIA assistance group. Individual 3 should not have any CE exemption.
+
+[UAT Only]
+Pick a case from the attached test data","Case Located",,,
+,,,"2","Ensure the following in the Reference Table ""SWTSPI"":
+- Initiative ""MC"" with Initiative Description ""MA Community Engagement"" has Program Begin Date as ""2027-02-01"" and Program End date ""9999-12-31""
+- Initiative ""HF"" with Initiative Description ""CE Hold Harmless Active"" is active, with Program Begin Date as ""2027-02-01"" and Program End date ""2027-06-30""","""MC"" Switch is ON in the Reference Table ""SWTSPI"".
+""Hold Harmless"" Switch is ON in the Reference Table ""SWTSPI"".",,,
+,,,"3","Login to WW Application.
+Navigate to Home-> Cases and clients:
+Enter the ""Case number"" under Search by Case; Click Search.","Case Summary screen displayed",,,
+,,,"4","Select Initiate Interview from the Right Hand Menu and select Renewal from the Interview Options. Click Initiate","Case is in Eligibility Review mode",,,
+,,,"5","Navigate through the case until you reach Individual Demographics Summary screen.
+Click +Add New on the Individual Demographics Summary screen.
+Enter the required details for Individual 2 (new individual): age 19-64, US citizen.
+Click Save.","Details saved.",,,
+,,,"6","Click +Add New on the Individual Demographics Summary screen.
+Enter the required details for Individual 3 (new individual): age 19-64, US citizen.
+Click Save.","Details saved.",,,
+,,,"7","Complete the individual clearance for Individual 2 and Individual 3.","Final Clearance Status is Cleared for Individual 2 and Individual 3.",,,
+,,,"8","Process through the application workflow until Program of Assistance Details screen of Medical Assistance.
+Select Individual 1 for renewal and Individual 2 and Individual 3 as applying
+Click Save.","Details saved.",,,
+,,,"9","Process through the application workflow until Additional Individual Demographics Details screen.
+Enter the following values for Individual 2:
+Indian Status: Indian
+Verified By: Agency Form
+Are you or were you participating in a drug addiction or alcoholic treatment rehabilitation program?: Yes
+When were you participating?: Current
+Verified By: [Any value other than Not Verified, Pending Verification and Self Declaration]
+Click Save.","Details saved.",,,
+,,,"10","Process through the application workflow until Additional Individual Demographics Details screen.
+Enter the following values for Individual 1 and Individual 3:
+Indian Status: None
+Are you or were you participating in a drug addiction or alcoholic treatment rehabilitation program?: No
+Click Save.","Details saved.",,,
+,,,"11","Navigate through the case until you reach Community Engagement Details screen.
+Select 'No' for all participation questions, for each individual in the case.
+Click Next","Details saved.",,,
+,,,"12","Navigate through the case until you reach Income Questions.
+Select 'No' for the employment and self-employment questions.
+Click Next","Details saved.",,,
+,,,"13","Click Next. Continue through the workflow until reaching SFU. Run SFU and eligibility","Individual 1
+MGIA Open for Renewal.
+
+Individual 2
+MGIA Open for current and ongoing month.
+
+Individual 3
+MGIA Open for current and ongoing month.",,,
+,,,"14","Click Next and continue until reaching the Eligibility Budget Summary screen","User navigated to the Eligibility Budget Summary screen.",,,
+,,,"15","Select Next and continue through Post Eligibility workflow until reaching Community Engagement Status Summary screen.
+Validate Community Engagement Status Summary screen","Community Engagement Status Summary displays records:
+
+Individual 1:
+Month: [Ongoing month]
+Required to fulfill CE? As Yes
+Fulfilling CE Criteria? As Yes
+Exception/Exclusion Reason: blank.
+
+Individual 2:
+Month: [Ongoing month]
+Required to fulfill CE? As No
+Fulfilling CE Criteria? As No
+Exception/Exclusion Reason: Indian Status exemption.
+
+Individual 3:
+Month: [Ongoing month]
+Required to fulfill CE? As Yes
+Fulfilling CE Criteria? As Yes
+Exception/Exclusion Reason: blank.",,,
+,,,"16","Click on magnifying icon for the ongoing month record for Individual 2.","User navigated to the Community Engagement Status Details.
+Client Name: Individual name
+Eligibility Month: Ongoing month
+Exception / Exclusion Granted: Indian Status exemption",,,
+,,,"17","Validate the credited CE exemptions for Individual 2 on the Community Engagement Status Details screen","Indian Status and Addiction Treatment Program are both credited as 'Yes'.
+
+Only the highest priority exemption (Indian Status) is displayed in Exception / Exclusion Granted.",,,
+,,,"18","Under Community Engagement Fulfillment Section,
+Validate Hold Harmless and all the Fulfillment Criteria Questions","All questions are displayed as 'N/A'
+
+Hold Harmless (HH) is not credited.",,,
+,,,"19","Click on Back to Summary
+
+Click on magnifying icon for the ongoing month record for Individual 3.","User navigated to the Community Engagement Status Details.
+Client Name: Individual name
+Eligibility Month: Ongoing month
+Community Engagement Status: Participated
+Exception / Exclusion Granted: N/A
+Participation Fulfilled: Yes",,,
+,,,"20","Under Community Engagement Fulfillment Section,
+Validate Hold Harmless and all the Fulfillment Criteria Questions","Hold Harmless (HH) is credited.
+
+- All questions are answered as 'No'",,,
+,,,"21","Validate Participation Hours for the evaluated lookback month","Employment, Education, Volunteering, Work Program and Total Monthly Hours are displayed as 0 for all lookback months.",,,
+,,,"22","Click on Back to Summary
+
+Click on magnifying icon for the ongoing month record for Individual 1.","User navigated to the Community Engagement Status Details.
+Client Name: Individual name
+Eligibility Month: Ongoing month
+Community Engagement Status: Participated
+Exception / Exclusion Granted: N/A
+Participation Fulfilled: Yes",,,
+,,,"23","Under Community Engagement Fulfillment Section,
+Validate Hold Harmless and all the Fulfillment Criteria Questions","Hold Harmless (HH) is credited.
+
+- All questions are answered as 'No'",,,
+,,,"24","Click Next. Process through the post-eligibility workflow until reaching the Confirmation screen.
+Confirm the case","Case confirmed successfully.",,,
+,,,"25","Under Post Eligibility, click on Eligibility Review Date.","Eligibility Review Date screen is displayed.
+
+Eligibility Review Date is set to 6 months from Payment begin date for all three individuals.",,,
+,"Test Case","WW - Eligibility - Verify MGIA is open with Hold Harmless for a new individual requesting MA when the individual is added to a Non-MGIA (MGIR) case - Renewal",,,,"DSS_Worker_Web","Patchala, Mahesh (DSS) <APPS\Mahesh.Patchala>","Design"
+,,,"1","[SIT Only]
+Run the attached query to locate an Open/Ongoing MGIR case with a parent (Individual 1), age 19-64, US citizen, and a child under 18, that is due for renewal in the current month. No individual in the case should be open in MGIA.
+The Eligibility Review Date should be between 04/30/2027 and 06/30/2027, so that the filing date of the new MA request is also on or before 06/30/2027.
+Make a note of the case number and the last renewal/intake month located.
+Note: Make sure the parent still meets MGIR. Individual 2 is a new individual who is not in the case. Individual 2 should be unrelated to the parent and the child, file taxes separately, and have no participation pathway or CE exemption.
+
+[UAT Only]
+Pick a case from the attached test data","Case Located",,,
+,,,"2","Ensure the following in the Reference Table ""SWTSPI"":
+- Initiative ""MC"" with Initiative Description ""MA Community Engagement"" has Program Begin Date as ""2027-02-01"" and Program End date ""9999-12-31""
+- Initiative ""HF"" with Initiative Description ""CE Hold Harmless Active"" is active, with Program Begin Date as ""2027-02-01"" and Program End date ""2027-06-30""","""MC"" Switch is ON in the Reference Table ""SWTSPI"".
+""Hold Harmless"" Switch is ON in the Reference Table ""SWTSPI"".",,,
+,,,"3","Login to WW Application.
+Navigate to Home-> Cases and clients:
+Enter the ""Case number"" under Search by Case; Click Search.","Case Summary screen displayed",,,
+,,,"4","Navigate to the Eligibility Budget Summary screen and validate the open MA programs","MGIR is Open for Individual 1.
+
+No MGIA record is Open in the case.",,,
+,,,"5","Select Initiate Interview from the Right Hand Menu and select Renewal from the Interview Options. Click Initiate","Case is in Eligibility Review mode",,,
+,,,"6","Navigate through the case until you reach Individual Demographics Summary screen.
+Click +Add New on the Individual Demographics Summary screen.
+Enter the required details for Individual 2 (new individual): age 19-64, US citizen.
+Click Save.","Details saved.",,,
+,,,"7","Complete the individual clearance for Individual 2.","Final Clearance Status is Cleared for Individual 2.",,,
+,,,"8","Process through the application workflow until Program of Assistance Details screen of Medical Assistance.
+Select Individual 1 and the child for renewal and Individual 2 as applying
+Click Save.","Details saved.",,,
+,,,"9","Navigate through the case until you reach Community Engagement Details screen.
+Select 'No' for all participation questions, for each individual in the case.
+Click Next","Details saved.",,,
+,,,"10","Navigate through the case until you reach Income Questions.
+Select 'No' for the employment and self-employment questions.
+Click Next","Details saved.",,,
+,,,"11","Click Next. Continue through the workflow until reaching SFU. Run SFU and eligibility","Individual 1
+MGIR Open for Renewal.
+
+Individual 2
+MGIA Open for current and ongoing month.",,,
+,,,"12","Click Next and continue until reaching the Eligibility Budget Summary screen","User navigated to the Eligibility Budget Summary screen.",,,
+,,,"13","Select Next and continue through Post Eligibility workflow until reaching Community Engagement Status Summary screen.
+Validate Community Engagement Status Summary screen","Community Engagement Status Summary displays records:
+
+Individual 2:
+Month: [Ongoing month]
+Required to fulfill CE? As Yes
+Fulfilling CE Criteria? As Yes
+Exception/Exclusion Reason: blank.
+
+Individual 1:
+Required to fulfill CE? is not 'Yes'.",,,
+,,,"14","Click on magnifying icon for the ongoing month record for Individual 2.","User navigated to the Community Engagement Status Details.
+Client Name: Individual name
+Eligibility Month: Ongoing month
+Community Engagement Status: Participated
+Exception / Exclusion Granted: N/A
+Participation Fulfilled: Yes",,,
+,,,"15","Under Community Engagement Fulfillment Section,
+Validate Hold Harmless and all the Fulfillment Criteria Questions","Hold Harmless (HH) is credited.
+
+- All questions are answered as 'No'",,,
+,,,"16","Validate Participation Hours for the evaluated lookback month","Employment, Education, Volunteering, Work Program and Total Monthly Hours are displayed as 0 for all lookback months.",,,
+,,,"17","Click on Back to Summary
+
+Check the Community Engagement Status record for Individual 1, if it is displayed","Hold Harmless (HH) is not credited for Individual 1.",,,
+,,,"18","Click Next. Process through the post-eligibility workflow until reaching the Confirmation screen.
+Confirm the case","Case confirmed successfully.",,,
+,,,"19","Under Post Eligibility, click on Eligibility Review Date.","Eligibility Review Date screen is displayed.
+
+Eligibility Review Date is set to 6 months from Payment begin date for Individual 2.",,,
+,"Test Case","WW - Eligibility - Verify Hold Harmless is credited only to the MGIA individual and does not affect the other programs when FS, CC, Cash and MA are renewed in the same case - Renewal",,,,"DSS_Worker_Web","Patchala, Mahesh (DSS) <APPS\Mahesh.Patchala>","Design"
+,,,"1","[SIT Only]
+Run the attached query to locate an Open/Ongoing case with active FS, CC, Cash and MA, where all four programs are due for renewal in the current month:
+- Individual 1: parent, age 19-64, US citizen, open in MGIR
+- Individual 2: child under 13 of Individual 1, receiving CC
+- Individual 3: another adult, age 19-64, US citizen, open in MGIA and receiving FS
+The Eligibility Review Date should be between 04/30/2027 and 08/31/2027.
+Make a note of the case number and the last renewal/intake month located.
+Note: Individual 3 should be unrelated to Individual 1 and Individual 2, file taxes separately, not be a caretaker of the child, and not be part of the Cash assistance group. The FB E&T Requirement Status of Individual 3 should not be 'Mandatory' now or in the last 12 months. If any participation pathway or CE exemption exists for Individual 3, nullify the record.
+
+[UAT Only]
+Pick a case from the attached test data","Case Located",,,
+,,,"2","Ensure the following in the Reference Table ""SWTSPI"":
+- Initiative ""MC"" with Initiative Description ""MA Community Engagement"" has Program Begin Date as ""2027-02-01"" and Program End date ""9999-12-31""
+- Initiative ""HF"" with Initiative Description ""CE Hold Harmless Active"" is active, with Program Begin Date as ""2027-02-01"" and Program End date ""2027-06-30""","""MC"" Switch is ON in the Reference Table ""SWTSPI"".
+""Hold Harmless"" Switch is ON in the Reference Table ""SWTSPI"".",,,
+,,,"3","Login to WW Application.
+Navigate to Home-> Cases and clients:
+Enter the ""Case number"" under Search by Case; Click Search.","Case Summary screen displayed",,,
+,,,"4","Select Initiate Interview from the Right Hand Menu and select Renewal from the Interview Options. Click Initiate","Case is in Eligibility Review mode",,,
+,,,"5","Process through the application workflow until Program of Assistance Summary screen.
+Validate the Request column for Food Benefits, Child Care, Cash and Medical Assistance","Request is 'Yes' for Food Benefits, Child Care, Cash and Medical Assistance.",,,
+,,,"6","Open Program of Assistance Details screen for each of the four programs.
+Select the individuals currently receiving that program for renewal. For Medical Assistance, select all three individuals.
+Click Save on each screen.","Details saved.",,,
+,,,"7","Navigate through the case until you reach Community Engagement Details screen.
+Select 'No' for all participation questions, for each individual in the case.
+Click Next","Details saved.",,,
+,,,"8","Navigate through the case until you reach Income Questions.
+Select 'No' for the employment and self-employment questions for Individual 3. Keep the existing income of Individual 1 unchanged.
+Click Next","Details saved.",,,
+,,,"9","Click Next. Continue through the workflow until reaching SFU. Run SFU and eligibility","Food Benefits, Child Care and Cash are Open for Renewal.
+
+Individual 1
+MGIR Open for Renewal.
+
+Individual 3
+MGIA Open for Renewal.",,,
+,,,"10","Click Next and continue until reaching the Eligibility Budget Summary screen.
+Validate the records for all four programs","Food Benefits, Child Care, Cash and MA records are displayed as Open.
+
+No program is Closed with Reason Code 210 or 640.",,,
+,,,"11","Select Next and continue through Post Eligibility workflow until reaching Community Engagement Status Summary screen.
+Validate Community Engagement Status Summary screen","Community Engagement Status Summary displays records:
+
+Individual 3:
+Month: [Ongoing month]
+Required to fulfill CE? As Yes
+Fulfilling CE Criteria? As Yes
+Exception/Exclusion Reason: blank.
+
+Individual 1:
+Required to fulfill CE? is not 'Yes'.",,,
+,,,"12","Click on magnifying icon for the ongoing month record for Individual 3.","User navigated to the Community Engagement Status Details.
+Client Name: Individual name
+Eligibility Month: Ongoing month
+Community Engagement Status: Participated
+Exception / Exclusion Granted: N/A
+Participation Fulfilled: Yes",,,
+,,,"13","Under Community Engagement Fulfillment Section,
+Validate Hold Harmless and all the Fulfillment Criteria Questions","Hold Harmless (HH) is credited.
+
+- All questions are answered as 'No'",,,
+,,,"14","Validate Participation Hours for the evaluated lookback month","Employment, Education, Volunteering, Work Program and Total Monthly Hours are displayed as 0 for all lookback months.",,,
+,,,"15","Click on Back to Summary
+
+Check the Community Engagement Status record for Individual 1, if it is displayed","Hold Harmless (HH) is not credited for Individual 1.",,,
+,,,"16","Click Next. Process through the post-eligibility workflow until reaching the Confirmation screen.
+Confirm the case","Case confirmed successfully.",,,
+,,,"17","Under Post Eligibility, click on Eligibility Review Date.","Eligibility Review Date screen is displayed.
+
+Eligibility Review Date is set to 6 months from Payment begin date for the MGIA record of Individual 3.
+
+Eligibility Review Dates for Food Benefits, Child Care and Cash follow the existing rules of each program.",,,
