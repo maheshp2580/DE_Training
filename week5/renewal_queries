@@ -1,0 +1,406 @@
+--Hold Harmless Renewal queries (SIT)
+--Check in WW that there is no participation or exemption for the case before using it
+--Change the review date to the month you are testing
+
+--Check what review dates are available for MGIA
+select CAG.EligibilityReview_DATE, count(distinct CAG.CaseAssistanceGroup_IDNO) as Total
+from CaseAssistanceGroup_T CAG
+JOIN Eligibility_T E ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+where CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+group by CAG.EligibilityReview_DATE
+order by CAG.EligibilityReview_DATE
+
+--Find tables for participation, exemption and Hold Harmless
+select TABLE_NAME, COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS
+where TABLE_NAME like '%Engagement%' or TABLE_NAME like '%Volunteer%' or TABLE_NAME like '%Exempt%' or COLUMN_NAME like '%Harmless%'
+order by TABLE_NAME
+
+
+--TC 2, 5, 9, 10
+--MGIA case with one individual, US citizen, age 19-64
+--TC 2 - last opening should be with Hold Harmless, check in WW
+--TC 5 - no other verification pending
+--TC 9, 10 - should be eligible for passive renewal, check with OPS team
+--TC 10 - add Volunteering 80 hours as Not Verified for previous month if not there
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 8
+--Same as above but individual should be the Primary Person
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN PrimaryPerson_T PP ON PP.Person_IDNO = P.Person_IDNO
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 1, 3, 4, 6, 7, 11, 12, 13, 14, 15
+--MGIA case with 2 individuals, unrelated and filing taxes separately
+--Both individuals should come in the results, use different case for each TC
+--AG size 1 is used for unrelated, check the relationship in the case
+--TC 7 - Indian Status should be None for both
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+and E.AGSizeQty_NUMB = 1
+--other individual is also open in MGIA, separate AG
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and IE3.Entity_IDNO <> IE.Entity_IDNO and CAG3.EligibilityReview_DATE = CAG.EligibilityReview_DATE
+    and CAG3.Program_CODE = 'MGI' and CAG3.Subprogram_CODE = 'A'
+    and CAG3.CaseAssistanceGroup_IDNO <> CAG.CaseAssistanceGroup_IDNO)
+--2 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 2
+order by C.Case_NUMB, P.Person_IDNO
+
+
+--TC 21, 22
+--MGIA case with married couple filing taxes jointly
+--Both individuals should come in the results
+--AG size 2 is used for couple, check the relationship in the case
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+and E.AGSizeQty_NUMB = 2
+--spouse is also open in MGIA
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and IE3.Entity_IDNO <> IE.Entity_IDNO and CAG3.EligibilityReview_DATE = CAG.EligibilityReview_DATE
+    and CAG3.Program_CODE = 'MGI' and CAG3.Subprogram_CODE = 'A')
+--2 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 2
+order by C.Case_NUMB, P.Person_IDNO
+
+
+--TC 16
+--One MGIA individual and one individual with only Food Benefit, no MA
+--Review date is till June because new MA request goes by filing date
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '06-30-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+and E.AGSizeQty_NUMB = 1
+--second individual has FS
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    JOIN PersonAdditionalAttributes_T P3 ON P3.Person_IDNO = IE3.Entity_IDNO
+    JOIN PersonDemographics_T PD3 ON PD3.Person_IDNO = P3.Person_IDNO AND PD3.History_CODE = '0'
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and IE3.Entity_IDNO <> IE.Entity_IDNO and CAG3.Program_CODE = 'FS'
+    and PD3.USCitizenNational_INDC = '1' and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008')
+--and no MA
+and NOT EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and IE3.Entity_IDNO <> IE.Entity_IDNO and CAG3.Program_CODE like 'M%')
+--2 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 2
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 17
+--MGIR case with parent and child under 18
+--Parent should still meet MGIR and have no participation
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'R'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--child under 18
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    JOIN PersonAdditionalAttributes_T P3 ON P3.Person_IDNO = IE3.Entity_IDNO
+    JOIN PersonDemographics_T PD3 ON PD3.Person_IDNO = P3.Person_IDNO AND PD3.History_CODE = '0'
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and IE3.Entity_IDNO <> IE.Entity_IDNO and DateOfBirth_DATE > '08-31-2009')
+--2 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 2
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 18
+--MGIA alien individual not eligible for full service coverage
+--Status 07 and entry within 5 years, need to confirm this is the correct group
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO, DateOfEntry_DATE, PR.AlienRegistrationStatus_CODE
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN PersonRefugee_T PR ON P.Person_IDNO = PR.Person_IDNO AND PR.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '0' AND PR.AlienRegistrationStatus_CODE IN ('07')
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+and DateOfEntry_DATE > '08-31-2022'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 19
+--Hold Harmless switch OFF, MGIA with one individual
+--Last opening should be with Hold Harmless, check in WW
+--Change the review date to the month you are testing
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE >= '04-30-2027'
+and DateOfBirth_DATE > '12-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 20
+--Hold Harmless ended, MGIA with one individual
+--Review date should be 09/30/2027 or later
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE >= '09-30-2027'
+and DateOfBirth_DATE > '12-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 23
+--MGIA case with one individual, 2 new individuals will be added in the test
+--Review date is till June because new MA request goes by filing date
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '06-30-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 24
+--MGIR case with parent and child, nobody open in MGIA
+--Review date is till June, new individual will be added in the test
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'R'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '06-30-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--child under 18
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    JOIN PersonAdditionalAttributes_T P3 ON P3.Person_IDNO = IE3.Entity_IDNO
+    JOIN PersonDemographics_T PD3 ON PD3.Person_IDNO = P3.Person_IDNO AND PD3.History_CODE = '0'
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and IE3.Entity_IDNO <> IE.Entity_IDNO and DateOfBirth_DATE > '08-31-2009')
+--nobody in MGIA
+and NOT EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and CAG3.Program_CODE = 'MGI' and CAG3.Subprogram_CODE = 'A')
+--2 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 2
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 25
+--FS, CC, Cash and MA in same case with same review date
+--Result shows the MGIA individual, parent and child are in the same case
+--MGIA individual should be unrelated to parent and child, E&T status should not be Mandatory
+--May not get any data, then create the case in WW
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--MGIA individual has FS
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and CAG3.EligibilityReview_DATE = CAG.EligibilityReview_DATE and IE3.Entity_IDNO = IE.Entity_IDNO and CAG3.Program_CODE = 'FS')
+--and not in Cash
+and NOT EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and IE3.Entity_IDNO = IE.Entity_IDNO and CAG3.Program_CODE = 'ABC')
+--Cash in the case
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and CAG3.EligibilityReview_DATE = CAG.EligibilityReview_DATE and CAG3.Program_CODE = 'ABC')
+--parent in MGIR
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    JOIN PersonAdditionalAttributes_T P3 ON P3.Person_IDNO = IE3.Entity_IDNO
+    JOIN PersonDemographics_T PD3 ON PD3.Person_IDNO = P3.Person_IDNO AND PD3.History_CODE = '0'
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and CAG3.EligibilityReview_DATE = CAG.EligibilityReview_DATE and IE3.Entity_IDNO <> IE.Entity_IDNO and CAG3.Program_CODE = 'MGI' and CAG3.Subprogram_CODE = 'R'
+    and PD3.USCitizenNational_INDC = '1' and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008')
+--child under 13 with CC
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    JOIN PersonAdditionalAttributes_T P3 ON P3.Person_IDNO = IE3.Entity_IDNO
+    JOIN PersonDemographics_T PD3 ON PD3.Person_IDNO = P3.Person_IDNO AND PD3.History_CODE = '0'
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and CAG3.EligibilityReview_DATE = CAG.EligibilityReview_DATE and CAG3.Program_CODE = 'CC' and DateOfBirth_DATE > '08-31-2014')
+--3 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 3
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
