@@ -1,0 +1,86 @@
+--Hold Harmless Override queries (SIT)
+--Change the review date to the month you are testing
+--TC 301852 does not need a query, new application is created in the test
+
+
+--TC 301851, 301854, 301856
+--MGIA case with one individual, US citizen, age 19-64 - Renewal
+--Should have no participation or exemption, use different case for each TC
+--TC 301856 - should be eligible for passive renewal, check with OPS team
+--TC 301856 - add Volunteering 80 hours as Not Verified for previous month if not there
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 301853
+--Food Benefit case with one individual who never had MA, due for renewal - Ongoing
+--Review date is February to June because MA filing date should be between 02/01/2027 and 06/30/2027
+--Should have no participation or exemption
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'FS'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '02-28-2027' and '06-30-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--never had MA
+and NOT EXISTS (select 1 from IndividualEligibility_T IE3
+    JOIN Eligibility_T E3 ON E3.Eligibility_IDNO = IE3.Eligibility_IDNO AND E3.AGStatus_CODE = 'O'
+    JOIN CaseAssistanceGroup_T CAG3 ON CAG3.CaseAssistanceGroup_IDNO = E3.CaseAssistanceGroup_IDNO
+    where IE3.Entity_IDNO = IE.Entity_IDNO and IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    and CAG3.Program_CODE like 'M%')
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 301855
+--Hold Harmless ended, MGIA with one individual - Renewal
+--Review date should be 09/30/2027 or later
+--Should have no participation or exemption
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE >= '09-30-2027'
+and DateOfBirth_DATE > '12-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
