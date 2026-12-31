@@ -1,0 +1,120 @@
+--Hold Harmless Cascade queries (SIT)
+--TC 2, 3, 4 should not be due for renewal in the month you are testing
+
+--Find tables for pregnancy, gender and Hold Harmless
+select TABLE_NAME, COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS
+where COLUMN_NAME like '%Pregnan%' or COLUMN_NAME like '%Gender%' or COLUMN_NAME like '%Sex%' or COLUMN_NAME like '%Harmless%'
+order by TABLE_NAME
+
+
+--TC 1
+--MGIR to MGIA, parent in MGIR and only child in MGIY who turned 18 last month - Renewal
+--Result shows the parent, child is in the same case
+--Child should be the only child in the household
+--Parent should have no participation or exemption
+--May get very few cases, if nothing comes create the case in WW
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'R'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE between '04-30-2027' and '08-31-2027'
+and DateOfBirth_DATE > '08-31-1962' and DateOfBirth_DATE <= '04-30-2008'
+--child in MGIY who turned 18 in the month before the review month
+and EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    JOIN PersonAdditionalAttributes_T P3 ON P3.Person_IDNO = IE3.Entity_IDNO
+    JOIN PersonDemographics_T PD3 ON PD3.Person_IDNO = P3.Person_IDNO AND PD3.History_CODE = '0'
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and IE3.Entity_IDNO <> IE.Entity_IDNO and CAG3.Program_CODE = 'MGI' and CAG3.Subprogram_CODE = 'Y'
+    and DATEADD(year, 18, DateOfBirth_DATE) between DATEADD(day, 1, EOMONTH(CAG.EligibilityReview_DATE, -2)) and EOMONTH(CAG.EligibilityReview_DATE, -1))
+--2 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 2
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 2
+--MGIY to MGIA, individual turns 19 in current month - Ongoing
+--Dates are for March 2027, change the birth date and review date if testing another month
+--Should not be in foster care, pregnant or have Medicare
+--Should have no participation or other exemption
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'Y'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE > '03-31-2027'
+and DateOfBirth_DATE between '03-01-2008' and '03-31-2008'
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
+
+--TC 3
+--MGIP to MGIA, 12 month postpartum ended - Ongoing
+--Dates are for March 2027, change if testing another month
+--Pregnancy should have ended 13 months before, for March 2027 it is February 2026. Check in Pregnancy screen
+--Pregnancy should be verified with Agency Form
+--Should have no participation or other exemption
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO, E.PaymentBegin_DATE
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'P'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE > '03-31-2027'
+and DateOfBirth_DATE > '03-31-1962' and DateOfBirth_DATE <= '03-01-2008'
+--no children under 18
+and NOT EXISTS (select 1 from CaseAssistanceGroup_T CAG3
+    JOIN Eligibility_T E3 ON E3.CaseAssistanceGroup_IDNO = CAG3.CaseAssistanceGroup_IDNO AND E3.AGStatus_CODE = 'O' AND E3.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE3 ON IE3.Eligibility_IDNO = E3.Eligibility_IDNO AND IE3.ParticipationStatus_CODE IN ('EA', 'EC')
+    JOIN PersonAdditionalAttributes_T P3 ON P3.Person_IDNO = IE3.Entity_IDNO
+    JOIN PersonDemographics_T PD3 ON PD3.Person_IDNO = P3.Person_IDNO AND PD3.History_CODE = '0'
+    where CAG3.Application_IDNO = CAG.Application_IDNO
+    and DateOfBirth_DATE > '03-01-2009')
+order by E.PaymentBegin_DATE, C.Case_NUMB
+
+
+--TC 4
+--MGIA to MGIP, pregnancy reported - Ongoing
+--Dates are for March 2027, change if testing another month
+--Individual should be female, last opened with Hold Harmless and no pregnancy in last 12 months, check in WW
+select distinct top 50 C.Case_NUMB, P.MCI_NUMB, P.Person_IDNO, CAG.Program_CODE, CAG.Subprogram_CODE, DateOfBirth_DATE,
+CAG.EligibilityReview_DATE, E.AGSizeQty_NUMB, CAG.CaseAssistanceGroup_IDNO
+from IndividualEligibility_T IE
+JOIN PersonAdditionalAttributes_T P ON IE.Entity_IDNO = P.Person_IDNO
+JOIN PersonDemographics_T PD ON P.Person_IDNO = PD.Person_IDNO AND PD.History_CODE = '0'
+JOIN Eligibility_T E ON IE.Eligibility_IDNO = E.Eligibility_IDNO AND E.AGStatus_CODE = 'O' AND E.CurrentEligibility_INDC = '1'
+JOIN CaseAssistanceGroup_T CAG ON E.CaseAssistanceGroup_IDNO = CAG.CaseAssistanceGroup_IDNO
+and CAG.Program_CODE = 'MGI' and CAG.Subprogram_CODE = 'A'
+JOIN Case_T C ON CAG.Application_IDNO = C.Application_IDNO
+WHERE PD.USCitizenNational_INDC = '1'
+and IE.ParticipationStatus_CODE IN ('EA', 'EC')
+and CAG.EligibilityReview_DATE > '03-31-2027'
+and DateOfBirth_DATE > '03-31-1962' and DateOfBirth_DATE <= '03-01-2008'
+--1 open in the case
+and (select count(distinct IE2.Entity_IDNO) from CaseAssistanceGroup_T CAG2
+    JOIN Eligibility_T E2 ON E2.CaseAssistanceGroup_IDNO = CAG2.CaseAssistanceGroup_IDNO AND E2.AGStatus_CODE = 'O' AND E2.CurrentEligibility_INDC = '1'
+    JOIN IndividualEligibility_T IE2 ON IE2.Eligibility_IDNO = E2.Eligibility_IDNO AND IE2.ParticipationStatus_CODE IN ('EA', 'EC')
+    where CAG2.Application_IDNO = CAG.Application_IDNO) = 1
+order by CAG.EligibilityReview_DATE, C.Case_NUMB
+
